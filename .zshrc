@@ -123,6 +123,14 @@ export PATH=/opt/homebrew/bin:$PATH
 export PATH=~/.local/share/mybin/nvim/usr/bin:$PATH
 export PATH=~/.local/share/mybin/lazygit/usr/bin:$PATH
 export LANGUAGE=en_US.UTF-8
+ssh() {
+  command ssh "$@"
+  local rc=$?
+  # SSH died or the remote left mouse mode on: turn off mouse reporting,
+  # bracketed paste, and the alternate screen.
+  printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?2004l\e[?1049l'
+  return $rc
+}
 
 # Local installations
 export PATH=~/.local/bin:$PATH
