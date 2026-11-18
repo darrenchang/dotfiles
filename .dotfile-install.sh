@@ -29,6 +29,33 @@ rm -rf README.md;
 OS_NAME=$(uname -o);
 OS_ARCH=$(uname -m);
 
+# Detect Linux package manager (Debian/Ubuntu: apt, Arch: pacman)
+LINUX_PKG_MGR=""
+if [ "$OS_NAME" = "GNU/Linux" ]; then
+  if command -v pacman >/dev/null 2>&1; then
+    LINUX_PKG_MGR="pacman"
+  elif command -v apt >/dev/null 2>&1; then
+    LINUX_PKG_MGR="apt"
+  else
+    echo "Unsupported Linux distribution: no apt or pacman found"
+    exit 1
+  fi
+fi
+
+# Install packages on Linux. Package names are given per package manager.
+# Usage: linux_pkg_install "<apt packages>" "<pacman packages>"
+linux_pkg_install() {
+  case "$LINUX_PKG_MGR" in
+    "apt")
+      sudo apt update && \
+      sudo apt install -y $1
+      ;;
+    "pacman")
+      sudo pacman -Syu --needed --noconfirm $2
+      ;;
+  esac
+}
+
 # Install nvim
 case "$OS_NAME" in
   "GNU/Linux")
@@ -41,8 +68,7 @@ case "$OS_NAME" in
         ;;
     esac
     NVIM_VERSION="v0.11.6";
-    sudo apt update && \
-    sudo apt install -y luarocks npm python3-venv && \
+    linux_pkg_install "luarocks npm python3-venv" "luarocks npm python" && \
     curl -L -o nvim.tar.gz https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-${NVIM_ARCH}.tar.gz && \
     rm -rf ~/tmp-nvim && \
     mkdir -p ~/tmp-nvim && \
@@ -98,7 +124,7 @@ esac
 # Install ZSH
 case "$OS_NAME" in
   "GNU/Linux")
-    sudo apt install -y zsh;
+    linux_pkg_install "zsh" "zsh";
     ;;
   "Android")
     pkg install zsh;
