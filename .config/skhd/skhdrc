@@ -108,7 +108,7 @@
 # open terminal, blazingly fast compared to iTerm/Hyper
 # cmd - return : /Applications/kitty.app/Contents/MacOS/kitty --single-instance -d ~
 cmd + shift - k : open -a 'ghostty'
-cmd + shift - g : open -a 'safari'
+cmd + shift - g : open -a 'search'
 cmd + shift - d : open -a discord
 cmd + shift - l : open -a line
 cmd + shift - m : open -a 'iphone mirroring'
